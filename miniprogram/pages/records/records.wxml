@@ -1,0 +1,39 @@
+<view class="page records-page">
+  <view wx:if="{{loading}}" class="loading-wrap"><view class="loading-dot"></view><text>正在整理你的现场记录…</text></view>
+  <view wx:elif="{{error}}" class="panel fatal">
+    <view class="fatal-icon">!</view><view class="fatal-title">记录暂时打不开</view><view class="fatal-text">{{error}}</view>
+    <button class="btn btn-primary" bindtap="load">重新加载</button>
+  </view>
+  <block wx:else>
+    <view class="kicker">MY MOMENTS</view>
+    <view class="records-title">我的现场记录</view>
+    <view class="muted small mb-24">中奖与参赛记录来自服务端留档，活动被撤销的轮次不会计入中奖。</view>
+
+    <view class="panel">
+      <view class="panel-head"><view class="row gap-s"><text class="records-emoji">🎁</text><view><view class="kicker">LUCKY PRIZES</view><view class="panel-title">我中过的奖</view></view></view><text class="chip chip-gold">{{draws.length}}</text></view>
+      <block wx:if="{{draws.length}}">
+        <view wx:for="{{draws}}" wx:key="id" class="list-row">
+          <text class="records-emoji">🎁</text>
+          <view class="list-main"><view class="list-title">{{item.prizeName}}</view><view class="list-sub">{{item.roomTitle}} · {{item.timeText}}</view></view>
+          <text class="chip chip-coral">中奖</text>
+        </view>
+      </block>
+      <view wx:else class="empty"><text class="empty-emoji">🎁</text>还没有中奖记录。下次活动现场见！</view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head"><view class="row gap-s"><text class="records-emoji">🏁</text><view><view class="kicker">MINI GAMES</view><view class="panel-title">我的小游戏战绩</view></view></view><text class="chip">{{games.length}}</text></view>
+      <block wx:if="{{games.length}}">
+        <view wx:for="{{games}}" wx:key="gameId" class="list-row">
+          <text class="records-emoji">{{item.emoji}}</text>
+          <view class="list-main"><view class="list-title">{{item.typeLabel}} · {{item.rankLabel}}</view><view class="list-sub">{{item.roomTitle}} · {{item.timeText}}</view></view>
+          <text class="chip {{item.finalRank === 1 ? 'chip-gold' : 'chip-coral'}}">{{item.finalRank === 1 ? '冠军' : '参赛'}}</text>
+        </view>
+      </block>
+      <view wx:else class="empty"><text class="empty-emoji">🏁</text>还没有小游戏战绩。上场摇一摇，让头像选手跑起来！</view>
+    </view>
+
+    <button class="btn btn-soft btn-block" bindtap="goHome" hover-class="btn-hover">返回首页</button>
+    <view class="records-foot">活动被撤销的轮次、被取消的小游戏会计入记录状态，但不计入中奖/有效排名。以服务端留档为准。</view>
+  </block>
+</view>

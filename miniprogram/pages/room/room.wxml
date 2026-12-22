@@ -1,0 +1,94 @@
+<view class="page room-page">
+  <view wx:if="{{loading}}" class="loading-wrap"><view class="loading-dot"></view><text>正在进入活动大厅…</text></view>
+  <view wx:elif="{{error}}" class="panel fatal">
+    <view class="fatal-icon">!</view><view class="fatal-title">大厅暂时进不去</view><view class="fatal-text">{{error}}</view>
+    <button class="btn btn-primary" bindtap="refreshAll">重试</button>
+  </view>
+  <block wx:else>
+    <view class="hero room-hero">
+      <view class="hero-orbit"></view>
+      <view class="kicker kicker-light">LIVE ROOM · {{connText}}</view>
+      <view class="room-title">{{room.title}}</view>
+      <view class="hero-meta">
+        <view class="hero-count"><text class="num">{{members.length}}</text><text>位伙伴已到场</text></view>
+        <text class="chip chip-glass">房间码 <text class="code-text">{{room.code}}</text></text>
+        <text class="chip chip-glass">{{room.status === 'open' ? '入场开放中' : statusLabel}}</text>
+      </view>
+      <view class="hero-actions">
+        <button wx:if="{{isHost}}" class="btn btn-gold" bindtap="gotoConsole" hover-class="btn-hover">进入主持台 →</button>
+        <button class="btn btn-glass" bindtap="copyInvite" hover-class="btn-hover">复制邀请文案</button>
+        <button class="btn btn-glass" bindtap="goRules" hover-class="btn-hover">活动规则</button>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head"><view><view class="kicker">AVATAR WALL</view><view class="panel-title">头像墙 <text class="chip">{{members.length}}</text></view></view><view class="conn-text"><view class="status-dot"></view>实时同步</view></view>
+      <view class="avatar-wall">
+        <view wx:for="{{members}}" wx:key="id" class="avatar-tile {{item.isSelf ? 'is-self' : ''}}">
+          <view class="avatar avatar-lg" style="background:{{item.colorBg}};color:{{item.colorFg}}">
+            <text class="avatar-letter">{{item.initial}}</text>
+            <image wx:if="{{item.avatarSrc}}" class="avatar-img" src="{{item.avatarSrc}}" mode="aspectFill" />
+            <text wx:if="{{item.isHost}}" class="avatar-crown">👑</text>
+          </view>
+          <view class="avatar-tile-name">{{item.displayName}}{{item.isSelf ? '（我）' : ''}}</view>
+          <view wx:if="{{item.isHost}}" class="host-chip">主持</view>
+        </view>
+      </view>
+      <view wx:if="{{members.length <= 1}}" class="wall-hint">👋 把房间码或小程序码分享给伙伴，大家加入后头像会实时出现在这里。</view>
+    </view>
+
+    <view class="stage-card stage-{{stageType}}">
+      <block wx:if="{{room.status === 'ended'}}">
+        <view class="stage-emoji">🎊</view><view class="stage-title">活动已结束</view><view class="stage-desc">入场已关闭，中奖记录仍可查看。</view>
+        <button class="btn btn-soft btn-block" bindtap="goRecords" hover-class="btn-hover">查看我的记录 →</button>
+      </block>
+      <block wx:elif="{{room.status === 'draft'}}">
+        <view class="stage-emoji">⏳</view><view class="stage-title">活动筹备中</view><view class="stage-desc">等待主持人开放入场。</view>
+      </block>
+      <block wx:elif="{{stageType === 'draw'}}">
+        <view class="stage-tag">● 开奖进行中</view><view class="stage-emoji">🎡</view><view class="stage-title">幸运转盘正在转动</view><view class="stage-desc">{{stagePrizeName}} · 进入现场见证好运</view>
+        <button class="btn btn-primary btn-block" bindtap="gotoWheel" hover-class="btn-hover">进入开奖现场 →</button>
+      </block>
+      <block wx:elif="{{stageType === 'game'}}">
+        <view class="stage-tag stage-tag-green">● 小游戏 · {{stageGame.statusLabel}}</view><view class="stage-emoji">{{stageGame.emoji}}</view><view class="stage-title">{{stageGame.typeLabel}}</view>
+        <view class="stage-desc">{{stageGame.status === 'lobby' ? stageGame.participants.length + ' / ' + stageGame.maxPlayers + ' 人已上阵' + (stageGame.joined ? ' · 你已在赛位中' : '') : stageGame.status === 'countdown' ? '3 秒后开赛，准备好手机' : '比赛进行中，快为伙伴加油'}}</view>
+        <button class="btn btn-primary btn-block" bindtap="gotoGame" hover-class="btn-hover">进入小游戏现场 →</button>
+      </block>
+      <block wx:else>
+        <view class="stage-emoji">✨</view><view class="stage-title">现场互动等待开始</view>
+        <view class="lobby-games-preview"><text class="chip chip-gold">🐎 骏马赛跑</text><text class="chip chip-gold">🌲 松树登顶</text></view>
+        <view class="stage-desc">{{isHost ? '在主持台发起转盘抽奖，或点「开放赛马」「开放爬松树」即可开局。' : '转盘由主持人发起；小游戏由主持人在主持台开放后，这里才会出现「进入小游戏现场」。'}}</view>
+        <button wx:if="{{isHost}}" class="btn btn-dark btn-block" bindtap="gotoConsole" hover-class="btn-hover">打开主持台开局 →</button>
+      </block>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head"><view><view class="kicker">PRIZES</view><view class="panel-title">本场奖品</view></view><text class="small muted">{{ruleText}}</text></view>
+      <block wx:if="{{prizes.length}}">
+        <view wx:for="{{prizes}}" wx:key="id" class="list-row">
+          <text class="medal">{{index + 1}}</text>
+          <view class="list-main"><view class="list-title">{{item.name}}</view><view class="list-sub">{{item.description ? item.description + ' · ' : ''}}共 {{item.totalQty}} 份</view></view>
+          <text class="chip {{item.remainingQty <= 0 ? 'chip-coral' : 'chip-gold'}}">{{item.remainingQty <= 0 ? '已抽完' : '剩 ' + item.remainingQty + ' / ' + item.totalQty}}</text>
+        </view>
+      </block>
+      <view wx:else class="empty">主持人还没有配置奖品。</view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head"><view><view class="kicker">MOMENTS</view><view class="panel-title">中奖记录</view></view><text class="small muted">{{ruleText}}</text></view>
+      <block wx:if="{{recentDraws.length}}">
+        <view wx:for="{{recentDraws}}" wx:key="id" class="list-row {{item.isVoided ? 'dim' : ''}}">
+          <view wx:if="{{item.winner}}" class="avatar avatar-sm" style="background:{{item.winner.colorBg}};color:{{item.winner.colorFg}}">
+            <text class="avatar-letter">{{item.winner.initial}}</text>
+            <image wx:if="{{item.winner.avatarSrc}}" class="avatar-img" src="{{item.winner.avatarSrc}}" mode="aspectFill" />
+          </view>
+          <view class="list-main"><view class="list-title">{{item.winner ? item.winner.displayName : '—'}} 抽中 {{item.prizeName}}</view><view class="list-sub">{{item.timeText}} · 候选 {{item.candidateCount}} 人</view></view>
+          <text wx:if="{{item.isVoided}}" class="chip">已撤销</text>
+        </view>
+      </block>
+      <view wx:else class="empty"><text class="empty-emoji">🎁</text>还没有开奖记录。等主持人发起第一轮抽奖，惊喜就会出现在这里。</view>
+    </view>
+
+    <view class="room-tip">💡 头像与昵称来自参与者本人授权；如果头像没有出现，请确认已成功加入并等待几秒同步。</view>
+  </block>
+</view>

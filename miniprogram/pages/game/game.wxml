@@ -1,0 +1,139 @@
+<view class="page game-page">
+  <view wx:if="{{loading}}" class="loading-wrap"><view class="loading-dot"></view><text>正在进入小游戏现场…</text></view>
+  <view wx:elif="{{error}}" class="panel fatal">
+    <view class="fatal-icon">!</view><view class="fatal-title">小游戏现场进不去</view><view class="fatal-text">{{error}}</view>
+    <button class="btn btn-primary" bindtap="goLobby">返回活动大厅</button>
+  </view>
+  <block wx:else>
+    <view class="game-head">
+      <view class="game-back" bindtap="goLobby">‹ 返回大厅</view>
+      <view class="kicker">MINI GAME · {{roomTitle}}</view>
+      <view class="game-heading"><text class="game-heading-emoji">{{emoji}}</text><text>{{typeLabel}}</text><text class="chip {{status === 'lobby' ? 'chip-gold' : 'chip-coral'}} game-status-chip">{{phaseLabel}}</text></view>
+    </view>
+
+    <block wx:if="{{status === 'lobby'}}">
+      <view class="panel game-lead">
+        <view class="game-lead-emoji">{{emoji}}</view>
+        <view class="game-lead-copy">
+          <view class="kicker">{{game.type === 'tree' ? 'CLIMB TO THE TOP' : 'RACE TO THE FINISH'}}</view>
+          <view class="game-lead-title">{{game.type === 'tree' ? '摇动手机，让头像攀上松树之巅' : '摇动手机，让头像骑手冲线'}}</view>
+          <view class="game-lead-text">每位参与者都有一个头像选手，摇得越起劲就前进得越快。先冲过终点线的人获胜。</view>
+          <view class="game-chips"><text class="chip chip-gold">每局 2–8 人</text><text class="chip chip-gold">📳 手机加速度计</text><text class="chip chip-gold">服务端限速判定</text></view>
+        </view>
+      </view>
+
+      <view wx:if="{{isHost}}" class="panel host-start-panel">
+        <view class="flex1"><view class="list-title">主持人操作</view><view class="list-sub">已有 {{participants.length}} / {{maxPlayers}} 人上阵；至少 2 人即可开始。</view></view>
+        <button class="btn btn-primary" bindtap="startGame" disabled="{{!canStart || busy}}" hover-class="btn-hover">{{busy ? '处理中…' : '开始比赛 →'}}</button>
+      </view>
+
+      <view class="panel">
+        <view class="panel-head"><view><view class="kicker">LANES</view><view class="panel-title">参赛席 {{participants.length}} / {{maxPlayers}}</view></view><text class="small muted">{{isParticipant ? '你已在赛位中' : '点击下方按钮上阵'}}</text></view>
+        <view class="slot-grid">
+          <view wx:for="{{slots}}" wx:key="slotNo" class="slot-card {{item.player ? 'taken' : 'empty'}} {{item.isSelf ? 'is-self' : ''}}">
+            <block wx:if="{{item.player}}">
+              <view class="avatar avatar-md" style="background:{{item.player.colorBg}};color:{{item.player.colorFg}}">
+                <text class="avatar-letter">{{item.player.initial}}</text>
+                <image wx:if="{{item.player.avatarSrc}}" class="avatar-img" src="{{item.player.avatarSrc}}" mode="aspectFill" />
+              </view>
+              <view class="slot-name">{{item.player.displayName}}{{item.isSelf ? '（你）' : ''}}</view>
+              <view class="slot-no">赛位 {{item.slotNo}}</view>
+            </block>
+            <block wx:else>
+              <view class="slot-plus">＋</view><view class="slot-empty-name">空位</view><view class="slot-no">赛位 {{item.slotNo}}</view>
+            </block>
+          </view>
+        </view>
+        <button class="btn btn-lg btn-block mt-24 {{isParticipant ? 'btn-ghost' : (participants.length >= maxPlayers ? 'btn-ghost' : 'btn-primary')}}" bindtap="toggleJoin" disabled="{{busy || (!isParticipant && participants.length >= maxPlayers)}}" hover-class="btn-hover">{{isParticipant ? '退出赛位' : (participants.length >= maxPlayers ? '赛位已满，观战中' : '＋ 上阵参赛')}}</button>
+        <view class="hint tc">上阵后等主持人点击开始；开始后中途不能退出赛位。</view>
+      </view>
+
+      <view class="panel">
+        <view class="panel-title">怎么玩</view>
+        <view class="howto-row"><text class="howto-no">1</text><text>上阵：抢下 2–8 个参赛位，其余伙伴自动观战。</text></view>
+        <view class="howto-row"><text class="howto-no">2</text><text>开赛：主持人点击开始后，有 3 秒倒计时。</text></view>
+        <view class="howto-row"><text class="howto-no">3</text><text>加速：真机摇动手机，模拟器可连点“用力摇 · 点这里助力”；输入由服务端限速判定。</text></view>
+        <view class="howto-row"><text class="howto-no">4</text><text>冲线：先到终点者冠军，其余按进度与到达时间排名。</text></view>
+        <view class="note-box">有效摇动 +1 能量，单秒上限约 8 次。最终名次以服务端判定为准。</view>
+      </view>
+    </block>
+
+    <view wx:elif="{{status === 'countdown' || status === 'running'}}" class="arena-wrap">
+      <view class="arena-top"><view class="arena-top-title">{{emoji}} {{typeLabel}} · 现场</view><view class="arena-clock"><text class="arena-clock-dot"></text>{{timeText}}</view></view>
+      <view class="arena-canvas-box">
+        <canvas type="2d" id="raceCanvas" class="race-canvas" style="height:{{canvasHeight}}px"></canvas>
+        <view wx:if="{{status === 'countdown'}}" class="countdown-mask">
+          <view class="countdown-label">距离开始</view>
+          <view class="countdown-num">{{countdownNumber}}</view>
+          <view class="countdown-sub">握紧手机，准备开摇</view>
+        </view>
+      </view>
+      <view class="live-rank">
+        <block wx:for="{{topPlayers}}" wx:key="memberId">
+          <view class="live-chip">
+            <text class="live-rank-no">{{index + 1}}</text>
+            <view class="avatar avatar-sm" style="background:{{item.colorBg}};color:{{item.colorFg}}">
+              <text class="avatar-letter">{{item.initial}}</text>
+              <image wx:if="{{item.avatarSrc}}" class="avatar-img" src="{{item.avatarSrc}}" mode="aspectFill" />
+            </view>
+            <text class="live-name">{{item.displayName}}</text><text class="live-pct">{{item.pct}}%</text>
+          </view>
+        </block>
+      </view>
+      <block wx:if="{{isParticipant}}">
+        <view class="energy-card">
+          <view class="row between"><view class="energy-title"><view class="avatar avatar-sm" style="background:#f8e6bd;color:#58400f"><text class="avatar-letter">⚡</text></view><view><view class="list-title">你的能量</view><view class="list-sub">摇动手机或点按按钮加速</view></view></view><view class="energy-percent">{{selfPct}}%</view></view>
+          <view class="energy-track"><view class="energy-fill" style="width:{{selfPct}}%"></view></view>
+        </view>
+        <view class="shake-btn {{selfFinished ? 'is-done' : ''}}" bindtap="manualShake" hover-class="shake-btn-hover">{{selfFinished ? '已冲线，等待最终结果' : '用力摇 · 点这里助力'}}</view>
+        <view class="arena-tip">有效摇动 +1 能量 · 单秒上限约 8 次 · 画面为平滑插值展示</view>
+      </block>
+      <block wx:else>
+        <view class="spectator-note">👀 你正在观战。为赛位上的伙伴加油！</view>
+      </block>
+      <button wx:if="{{isHost}}" class="btn btn-danger-ghost btn-sm btn-block mt-16" bindtap="cancelGame">取消本局</button>
+    </view>
+
+    <view wx:else class="result-wrap">
+      <view class="panel result-panel">
+        <block wx:if="{{status === 'cancelled'}}">
+          <view class="result-kicker">ROUND CANCELLED</view>
+          <view class="result-emoji">🛑</view>
+          <view class="result-title">本局已取消</view>
+          <view class="result-sub">{{resultSub}}</view>
+        </block>
+        <block wx:else>
+          <view class="result-kicker">RACE COMPLETE · {{typeLabel}}</view>
+          <view class="result-title">{{resultTitle}}</view>
+          <view class="result-sub">{{resultSub}}</view>
+          <view wx:if="{{winner}}" class="result-winner">
+            <view class="avatar avatar-xl" style="background:{{winner.colorBg}};color:{{winner.colorFg}}">
+              <text class="avatar-letter">{{winner.initial}}</text>
+              <image wx:if="{{winner.avatarSrc}}" class="avatar-img" src="{{winner.avatarSrc}}" mode="aspectFill" />
+              <text class="avatar-crown">👑</text>
+            </view>
+            <view class="result-winner-name">{{winner.displayName}}</view>
+          </view>
+          <view wx:if="{{rankings.length}}" class="ranking-list">
+            <view wx:for="{{rankings}}" wx:key="memberId" class="rank-row {{index === 0 ? 'rank-top' : ''}}">
+              <text class="medal {{index === 0 ? '' : 'medal-green'}}">{{item.finalRank}}</text>
+              <view class="avatar avatar-sm" style="background:{{item.colorBg}};color:{{item.colorFg}}">
+                <text class="avatar-letter">{{item.initial}}</text>
+                <image wx:if="{{item.avatarSrc}}" class="avatar-img" src="{{item.avatarSrc}}" mode="aspectFill" />
+              </view>
+              <view class="flex1 rank-name">{{item.displayName}}</view>
+              <view class="rank-meta">{{item.timeText}}<text class="rank-pct"> · {{item.pct}}%</text></view>
+            </view>
+          </view>
+        </block>
+        <view class="result-actions">
+          <button class="btn btn-primary btn-lg btn-block" bindtap="goLobby" hover-class="btn-hover">返回大厅 →</button>
+          <view wx:if="{{isHost}}" class="result-actions-row">
+            <button wx:if="{{isHost && status !== 'cancelled'}}" class="btn btn-dark" bindtap="playAgain" disabled="{{busy}}" hover-class="btn-hover">{{busy ? '正在开放…' : '再来一局 ' + emoji}}</button>
+            <button wx:if="{{isHost}}" class="btn btn-ghost" bindtap="goConsole" hover-class="btn-hover">回到主持台</button>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

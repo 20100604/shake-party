@@ -1,0 +1,80 @@
+<view class="wheel-page">
+  <view wx:if="{{loading}}" class="loading-wrap wheel-loading"><view class="loading-dot"></view><text>正在接通开奖现场…</text></view>
+  <view wx:elif="{{error}}" class="wheel-content">
+    <view class="wheel-error">
+      <view class="fatal-icon">!</view><view class="fatal-title">开奖现场暂时打不开</view><view class="fatal-text">{{error}}</view>
+      <button class="btn btn-gold btn-block" bindtap="reload">重新连接</button>
+      <button class="btn btn-glass btn-block mt-16" bindtap="goLobby">返回活动大厅</button>
+    </view>
+  </view>
+  <view wx:elif="{{phase === 'empty' || !draw}}" class="wheel-content">
+    <view class="wheel-error">
+      <view class="wheel-big-emoji">🎡</view>
+      <view class="wheel-empty-title">当前没有进行中的抽奖</view>
+      <view class="wheel-empty-text">本轮开奖可能已经结束。回到活动大厅，等待主持人发起下一轮。</view>
+      <button class="btn btn-gold btn-lg btn-block" bindtap="goLobby">返回活动大厅</button>
+    </view>
+  </view>
+  <block wx:else>
+    <view class="wheel-head">
+      <view class="wheel-back" bindtap="goBack">‹ 返回上一页</view>
+      <view class="kicker kicker-light">LUCKY DRAW · 幸运转盘</view>
+      <view class="wheel-title">{{phase === 'done' ? '幸运已经揭晓' : phase === 'voided' ? '本轮抽奖已撤销' : '好运正在转起来'}}</view>
+      <view class="wheel-sub">正在抽取：{{draw.prize.name}}</view>
+    </view>
+
+    <view class="wheel-brand-wrap">
+      <view class="wheel-brand">公平<br />随机</view>
+      <canvas type="2d" id="wheelCanvas" class="wheel-canvas" style="height:{{canvasHeight}}px"></canvas>
+    </view>
+
+    <view class="wheel-stage-pill"><view class="status-dot"></view>{{stageText}}</view>
+
+    <view class="wheel-stats">
+      <view class="wheel-stat"><view class="wheel-stat-label">本轮候选</view><view class="wheel-stat-num">{{draw.candidateCount}}<text class="wheel-stat-unit"> 人</text></view></view>
+      <view class="wheel-stat"><view class="wheel-stat-label">每人机会</view><view class="wheel-stat-num">{{chanceText}}</view></view>
+      <view class="wheel-stat"><view class="wheel-stat-label">抽取方式</view><view class="wheel-stat-small">{{groupText}}</view></view>
+    </view>
+    <view class="wheel-note">🛡 中奖者由服务端在全部候选人中等概率随机选出，结果在转盘启动时确定并留档。</view>
+
+    <view wx:if="{{phase === 'voided'}}" class="wheel-void">
+      <view class="wheel-void-title">本轮已撤销，库存已回补</view>
+      <view class="wheel-void-text">{{voidReason}}</view>
+      <button class="btn btn-gold btn-block mt-16" bindtap="goBack">返回上一页</button>
+    </view>
+    <view wx:if="{{phase === 'done' && !showWinner && result}}" class="wheel-inline-result">
+      <view class="wheel-inline-avatar">
+        <view wx:if="{{result.winner}}" class="avatar avatar-lg" style="background:{{result.winner.colorBg}};color:{{result.winner.colorFg}}">
+          <text class="avatar-letter">{{result.winner.initial}}</text>
+          <image wx:if="{{result.winner.avatarSrc}}" class="avatar-img" src="{{result.winner.avatarSrc}}" mode="aspectFill" />
+        </view>
+        <view wx:else class="avatar avatar-lg" style="background:#f8e6bd;color:#58400f"><text class="avatar-letter">🎉</text></view>
+      </view>
+      <view class="flex1"><view class="wheel-inline-title">{{result.winnerName}} 抽中「{{result.prizeName}}」</view><view class="wheel-inline-sub">结果已由服务端留档 · 感谢参与</view></view>
+      <button class="btn btn-gold btn-sm" bindtap="goBack">返回</button>
+    </view>
+    <view class="wheel-footer">头像与昵称来自参与者本人授权；转盘仅用于展示服务端选人结果。</view>
+
+    <view wx:if="{{showWinner && result}}" class="winner-mask">
+      <view class="winner-card">
+        <view class="winner-label">本轮开奖结果</view>
+        <view class="winner-glow"></view>
+        <view class="winner-avatar-wrap">
+          <view wx:if="{{result.winner}}" class="avatar avatar-xl" style="background:{{result.winner.colorBg}};color:{{result.winner.colorFg}}">
+            <text class="avatar-letter">{{result.winner.initial}}</text>
+            <image wx:if="{{result.winner.avatarSrc}}" class="avatar-img" src="{{result.winner.avatarSrc}}" mode="aspectFill" />
+          </view>
+          <view wx:else class="avatar avatar-xl" style="background:#f8e6bd;color:#58400f"><text class="avatar-letter">🎉</text></view>
+        </view>
+        <view class="winner-caption">恭喜本轮幸运伙伴</view>
+        <view class="winner-name">{{result.winnerName}}</view>
+        <view class="winner-prize">抽中「{{result.prizeName}}」</view>
+        <view class="winner-sub">{{draw.candidateCount}} 位候选人均等机会 · 结果由服务端随机生成并已留档</view>
+        <view class="winner-actions">
+          <button class="btn btn-ghost" bindtap="closeWinner" hover-class="btn-hover">留在转盘页</button>
+          <button class="btn btn-primary" bindtap="goBack" hover-class="btn-hover">返回上一页</button>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

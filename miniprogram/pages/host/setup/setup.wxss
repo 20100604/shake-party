@@ -1,0 +1,9 @@
+.setup-page { padding-bottom: 120rpx; }
+.setup-title { margin-bottom: 10rpx; color: #092d25; font-size: 50rpx; font-weight: 800; line-height: 1.25; }
+.setup-prize-row { display: flex; align-items: center; gap: 10rpx; margin-bottom: 14rpx; }
+.setup-prize-row .input { min-height: 78rpx; padding: 14rpx 16rpx; font-size: 26rpx; border-radius: 20rpx; }
+.setup-prize-row .setup-qty { width: 112rpx; flex: none; text-align: center; padding-left: 8rpx; padding-right: 8rpx; }
+.remove-btn { width: 56rpx; height: 68rpx; line-height: 68rpx; flex-shrink: 0; color: #8b9892; font-size: 28rpx; }
+.remove-btn[disabled] { opacity: 0.25; }
+.picker-box { display: flex; justify-content: space-between; align-items: center; min-height: 88rpx; padding: 16rpx 24rpx; border: 2rpx solid #dce6df; border-radius: 24rpx; background: #fcfdfb; font-size: 28rpx; }
+.picker-arrow { color: #1a6b57; font-size: 24rpx; }

@@ -1,0 +1,83 @@
+<view class="join-page">
+  <view wx:if="{{loading}}" class="loading-wrap light-loading"><view class="loading-dot"></view><text>正在读取邀请…</text></view>
+  <view wx:elif="{{error}}" class="page">
+    <view class="panel fatal">
+      <view class="fatal-icon">!</view><view class="fatal-title">没有找到这场活动</view><view class="fatal-text">{{error}}</view>
+      <button class="btn btn-primary" bindtap="goHome">返回首页</button>
+    </view>
+  </view>
+  <block wx:else>
+    <view class="join-hero">
+      <view class="join-orbit"></view>
+      <view class="kicker kicker-light">YOU ARE INVITED</view>
+      <view class="join-title">{{room.title}}</view>
+      <view class="join-lead">邀请你加入这场现场互动。头像上墙、转盘抽奖、摇一摇开赛，一起把气氛拉满。</view>
+      <view class="join-chips">
+        <text class="chip chip-glass">👥 {{room.memberCount}} 人已入场</text>
+        <text class="chip chip-glass">🎁 {{prizes.length}} 项奖品</text>
+        <text class="chip chip-glass">📱 无需下载 App</text>
+      </view>
+      <view wx:if="{{prizes.length}}" class="join-prizes">
+        <view class="join-prizes-label">本场奖品</view>
+        <block wx:for="{{prizes}}" wx:key="id">
+          <view wx:if="{{index < 4}}" class="join-prize-row">
+            <text class="medal join-medal">{{index + 1}}</text>
+            <view class="flex1"><view class="join-prize-name">{{item.name}}</view><view class="join-prize-sub">共 {{item.totalQty}} 份{{item.description ? ' · ' + item.description : ''}}</view></view>
+          </view>
+        </block>
+      </view>
+      <view class="join-roomcode">房间码 <text class="code-text">{{room.code}}</text> · 免费参与 · 服务端公平随机</view>
+    </view>
+
+    <view class="page join-body">
+      <view class="panel join-card">
+        <view class="row between mb-16">
+          <view class="kicker" style="margin:0">JOIN THE ROOM</view>
+          <text class="chip chip-gold">{{room.status === 'open' ? '入场中' : room.status === 'draft' ? '筹备中' : '已结束'}}</text>
+        </view>
+
+        <view wx:if="{{viewState === 'already'}}" class="join-state">
+          <view class="join-state-icon">✓</view>
+          <view class="join-state-title">{{memberRoom.myRole === 'host' ? '你是这场活动的主持人' : '你已经在这个房间里了'}}</view>
+          <view class="join-state-text">{{room.title}} · {{room.memberCount}} 人已入场</view>
+          <button class="btn btn-primary btn-lg btn-block" bindtap="goLobby" hover-class="btn-hover">{{room.status === 'ended' ? '查看活动结果 →' : '进入活动大厅 →'}}</button>
+          <button wx:if="{{memberRoom.myRole === 'host'}}" class="btn btn-dark btn-lg btn-block mt-16" bindtap="goConsole" hover-class="btn-hover">进入主持台</button>
+        </view>
+
+        <view wx:elif="{{viewState === 'draft'}}" class="join-state">
+          <view class="join-state-icon">⏳</view><view class="join-state-title">活动尚未开始</view>
+          <view class="join-state-text">主持人还在布置奖品与房间，请稍后再扫码，或向主持人确认开场时间。</view>
+        </view>
+        <view wx:elif="{{viewState === 'ended'}}" class="join-state">
+          <view class="join-state-icon">🎊</view><view class="join-state-title">活动已结束</view>
+          <view class="join-state-text">这场活动的入场与抽奖已经关闭，感谢关注。</view>
+        </view>
+        <view wx:elif="{{viewState === 'closed'}}" class="join-state">
+          <view class="join-state-icon">🔒</view><view class="join-state-title">入场已截止</view>
+          <view class="join-state-text">主持人已锁定本场入场。如果只是暂时关闭，请联系主持人重新开放后再试。</view>
+          <button class="btn btn-ghost" bindtap="loadPage" hover-class="btn-hover">刷新状态</button>
+        </view>
+
+        <view wx:else>
+          <view class="join-pick-row">
+            <button class="avatar-choose" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" hover-class="btn-hover">
+              <view class="avatar avatar-xl" style="background:{{avatarColorBg}};color:{{avatarColorFg}}">
+                <text class="avatar-letter">{{avatarInitial}}</text>
+                <image wx:if="{{avatarSource}}" class="avatar-img" src="{{avatarSource}}" mode="aspectFill" />
+              </view>
+              <view class="choose-copy"><view class="choose-title">{{avatarTempPath ? '换一个头像' : '选择头像'}}</view><view class="choose-sub">点击选择微信头像风格，或从相册选一张</view></view>
+            </button>
+          </view>
+          <view class="field">
+            <text class="field-label">你的昵称</text>
+            <input class="input input-lg" type="nickname" maxlength="16" placeholder="输入将显示在大厅的昵称" value="{{displayName}}" bindinput="onNameInput" />
+            <text class="hint">最多 16 个字符；默认使用你上次设置的昵称，可随时修改。</text>
+          </view>
+          <view class="note-box">点击“加入房间”即表示你同意<text class="link" bindtap="goRules">活动规则与隐私说明</text>。头像与昵称仅用于本次活动展示；不选择头像时也可用默认头像参与。</view>
+          <button class="btn btn-primary btn-lg btn-block" bindtap="submitJoin" disabled="{{submitting}}" hover-class="btn-hover">{{submitting ? '正在加入房间…' : (displayName || '来宾') + '，加入房间 →'}}</button>
+        </view>
+      </view>
+      <view class="join-foot">头像与昵称由本人主动选择并授权 · 服务端随机抽选并留档</view>
+    </view>
+  </block>
+</view>

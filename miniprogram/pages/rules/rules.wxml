@@ -1,0 +1,38 @@
+<view class="page rules-page">
+  <view class="kicker">FAIR PLAY & PRIVACY</view>
+  <view class="rules-title">{{title ? '「' + title + '」活动规则' : '活动规则与隐私说明'}}</view>
+  <view class="muted small mb-24">摇摇派对 · 现场互动 MVP</view>
+
+  <view class="panel">
+    <view class="panel-title">🎡 幸运转盘怎么抽？</view>
+    <view class="rules-row"><text class="rules-no">01</text><text>候选人来自本场已入场的有效成员；按主持人在主持台设置的中奖限制筛选。当前规则：{{ruleText}}。</text></view>
+    <view class="rules-row"><text class="rules-no">02</text><text>候选人数为 2–12 时直接抽取；13–100 时先均衡分组，再在组内均匀抽取，确保每人被选中的概率都是 1 / 候选人数。</text></view>
+    <view class="rules-row"><text class="rules-no">03</text><text>随机数由服务端 CSPRNG 生成，结果在抽奖开始时即确定，客户端动画只负责展示，不会改变赢家。</text></view>
+    <view class="rules-row"><text class="rules-no">04</text><text>每个候选人的机会均等。房主是否参与、中奖次数限制由主持人设置，开始某一轮后该轮规则锁定。</text></view>
+    <view class="rules-row"><text class="rules-no">05</text><text>开奖结果与候选名单会留档。开奖后若确需撤销，须由主持人填写原因；撤销会回补库存并保留“已撤销”记录，不计入中奖。</text></view>
+  </view>
+
+  <view class="panel">
+    <view class="panel-title">🐎 摇一摇小游戏</view>
+    <view class="rules-row"><text class="rules-no">01</text><text>每局 2–8 人上阵，其余伙伴观战；至少 2 人时主持人才能开始。</text></view>
+    <view class="rules-row"><text class="rules-no">02</text><text>倒计时结束后，参与者摇动手机产生有效摇动；也可使用页面上的“点这里助力”按钮（方便模拟器与无障碍使用）。</text></view>
+    <view class="rules-row"><text class="rules-no">03</text><text>服务端按令牌桶限速（默认每秒最多 8 次、可短暂累积 2 次）判定有效输入，异常抖动与重复序号会被忽略。手机端只负责采集并上报，最终进度与名次以服务端为准。</text></view>
+    <view class="rules-row"><text class="rules-no">04</text><text>先达到目标进度者获胜，其余按完成时间、进度与到达时间排序；到时未完赛者按当时进度排名。</text></view>
+    <view class="rules-row"><text class="rules-no">05</text><text>主持人取消的小游戏不计入有效排名；正常完赛的记录可在“我的记录”查看。</text></view>
+  </view>
+
+  <view wx:if="{{prizes.length}}" class="panel">
+    <view class="panel-title">🎁 本场奖品</view>
+    <view wx:for="{{prizes}}" class="rules-prize"><text class="medal">{{index + 1}}</text><text class="flex1 rules-prize-name">{{item.name}}</text><text class="muted small">共 {{item.totalQty}} 份</text></view>
+  </view>
+
+  <view class="panel">
+    <view class="panel-title">🔐 隐私与数据使用说明</view>
+    <view class="rules-p"><text class="bold">收集什么：</text>参与者主动选择或填写的昵称、头像，以及为完成本场互动所必需的操作记录（入场、摇动输入计数、抽奖与小游戏结果）。</view>
+    <view class="rules-p"><text class="bold">怎么使用：</text>昵称与头像仅用于本场活动的大厅头像墙、抽奖转盘、小游戏展示与中奖记录；操作记录用于实时同步排名、防刷限速与留档。</view>
+    <view class="rules-p"><text class="bold">授权与选择：</text>头像是可选的，不选择时使用昵称首字默认头像；昵称可随时修改。头像与昵称需由本人主动选择并授权，主持人不应替他人设置。</view>
+    <view class="rules-p"><text class="bold">保存与公开范围：</text>头像会公开展示给本房间参与者；抽奖候选与结果会保留在本场活动记录中。活动全程免费参与，不设置付费抽奖或诱导分享。</view>
+    <view class="rules-p"><text class="bold">本地演示提示：</text>开发模式使用本地生成的开发身份标识，不接入微信真实身份；正式上线时需替换为真实微信登录、隐私保护指引与内容安全策略。</view>
+    <view class="note-box">如需更正、删除昵称头像或退出活动，请联系本场主持人；正式上线前应由运营方补齐隐私政策、用户协议、未成年人保护与数据删除流程。</view>
+  </view>
+</view>

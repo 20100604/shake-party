@@ -1,0 +1,21 @@
+{
+  "description": "摇摇派对 · 微信小程序 MVP",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "coverView": true,
+    "checkSiteMap": false
+  },
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "shake-party",
+  "miniprogramRoot": "./",
+  "libVersion": "3.0.0"
+}

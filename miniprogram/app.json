@@ -1,0 +1,22 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/host/setup/setup",
+    "pages/host/console/console",
+    "pages/join/join",
+    "pages/room/room",
+    "pages/wheel/wheel",
+    "pages/game/game",
+    "pages/records/records",
+    "pages/rules/rules"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#0C3B30",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "摇摇派对",
+    "backgroundColor": "#F5F0E5",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

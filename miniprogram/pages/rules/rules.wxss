@@ -1,0 +1,8 @@
+.rules-title { margin: 4rpx 0 10rpx; color: #092d25; font-size: 44rpx; font-weight: 800; line-height: 1.35; word-break: break-all; }
+.rules-row { display: flex; align-items: flex-start; gap: 14rpx; margin-bottom: 14rpx; color: #3e5149; font-size: 26rpx; line-height: 1.7; }
+.rules-no { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44rpx; height: 44rpx; margin-top: 3rpx; border-radius: 50%; background: #fcf4df; color: #8a6421; font-size: 20rpx; font-weight: 800; }
+.rules-prize { display: flex; align-items: center; gap: 14rpx; padding: 14rpx 0; }
+.rules-prize + .rules-prize { border-top: 1rpx solid #edf1ed; }
+.rules-prize-name { color: #092d25; font-size: 28rpx; font-weight: 700; }
+.rules-p { margin-bottom: 16rpx; color: #465850; font-size: 25rpx; line-height: 1.72; }
+.rules-p .bold { color: #092d25; }

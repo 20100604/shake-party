@@ -1,0 +1,27 @@
+{
+  "name": "shake-party",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "摇摇派对：扫码入场、头像墙、转盘抽奖与摇一摇竞速小游戏的多人互动小程序 MVP",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/src/index.js",
+    "dev": "node --watch --env-file-if-exists=.env server/src/index.js",
+    "test": "node --test --test-isolation=none tests/draw-core.test.js tests/game-engine.test.js tests/api.test.js tests/realtime.test.js tests/wechat.test.js tests/miniprogram-unit.test.js tests/demo-client.test.js",
+    "test:e2e": "node tests/e2e.mjs"
+  },
+  "dependencies": {
+    "dijkstrajs": "^1.0.3",
+    "pngjs": "^5.0.0",
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.4",
+    "yargs": "^15.4.1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "puppeteer-core": "10.4.0"
+  }
+}

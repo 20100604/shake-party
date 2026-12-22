@@ -1,0 +1,22 @@
+.room-page { padding-top: 22rpx; }
+.room-hero { padding: 38rpx 32rpx 34rpx; }
+.room-title { position: relative; margin: 6rpx 0 8rpx; color: #fffdf7; font-size: 54rpx; font-weight: 800; line-height: 1.28; letter-spacing: -1rpx; word-break: break-all; }
+.conn-text { display: flex; align-items: center; color: #258a70; font-size: 22rpx; font-weight: 600; padding-top: 8rpx; white-space: nowrap; }
+.conn-text .status-dot { background: #35a286; margin-right: 6rpx; }
+.avatar-wall { display: flex; flex-wrap: wrap; padding: 22rpx 4rpx 2rpx; border-radius: 28rpx; background: #f9fbf7; border: 2rpx dashed #d4e4da; }
+.avatar-tile { position: relative; width: 25%; display: flex; flex-direction: column; align-items: center; padding: 10rpx 2rpx 20rpx; }
+.avatar-tile.is-self .avatar { box-shadow: inset 0 0 0 4rpx rgba(255, 255, 255, 0.68), 0 0 0 5rpx #e8b85c; }
+.avatar-tile-name { max-width: 100%; margin-top: 10rpx; color: #092d25; font-size: 23rpx; font-weight: 600; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.host-chip { position: absolute; top: -14rpx; left: 50%; transform: translateX(-50%); padding: 2rpx 12rpx; border-radius: 999rpx; background: #e8b85c; color: #092d25; font-size: 19rpx; font-weight: 700; z-index: 4; }
+.wall-hint { margin-top: 16rpx; color: #66756f; font-size: 24rpx; line-height: 1.6; }
+.stage-card { margin-bottom: 24rpx; padding: 34rpx 28rpx; border-radius: 36rpx; background: #fffdf8; border: 1rpx solid #dce6df; text-align: center; box-shadow: 0 12rpx 36rpx rgba(9, 45, 37, 0.06); }
+.stage-draw { background: linear-gradient(160deg, #fff7e5, #fbe8d1); border-color: #efd3a2; }
+.stage-game { background: linear-gradient(160deg, #eff8f4, #e2f1ea); border-color: #b9dacb; }
+.stage-emoji { font-size: 80rpx; line-height: 1.1; margin-bottom: 10rpx; }
+.stage-title { color: #092d25; font-size: 36rpx; font-weight: 800; line-height: 1.4; }
+.stage-desc { margin: 8rpx auto 24rpx; max-width: 560rpx; color: #66756f; font-size: 25rpx; line-height: 1.65; }
+.lobby-games-preview { display: flex; flex-wrap: wrap; justify-content: center; gap: 12rpx; margin: 4rpx 0 8rpx; }
+.stage-tag { display: inline-block; margin-bottom: 8rpx; padding: 4rpx 18rpx; border-radius: 999rpx; background: rgba(255, 255, 255, 0.65); color: #815c18; font-size: 22rpx; font-weight: 700; }
+.stage-tag-green { color: #115140; }
+.dim { opacity: 0.55; }
+.room-tip { padding: 4rpx 10rpx 20rpx; color: #7d856f; font-size: 23rpx; line-height: 1.65; }

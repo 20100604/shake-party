@@ -1,0 +1,28 @@
+.home-page { padding-top: 22rpx; }
+.home-hero { padding: 42rpx 34rpx 36rpx; border-radius: 44rpx; }
+.home-hero .hero-title { font-size: 52rpx; margin-bottom: 14rpx; }
+.home-hero .hero-title .em { display: block; }
+.home-hero .hero-text { font-size: 27rpx; margin-bottom: 8rpx; }
+.home-wheel-wrap { display: flex; justify-content: center; margin: 6rpx 0 10rpx; }
+.home-wheel { width: 350rpx; height: 368rpx; }
+.home-actions-wide { margin-top: 12rpx; }
+.home-hero .hero-actions .btn { flex: 1; min-width: 250rpx; }
+.home-stats { display: flex; flex-wrap: wrap; gap: 14rpx 28rpx; margin-top: 24rpx; padding-top: 20rpx; border-top: 1rpx solid rgba(248, 230, 189, 0.16); }
+.home-stat { display: flex; align-items: baseline; gap: 8rpx; color: rgba(234, 245, 239, 0.7); font-size: 22rpx; }
+.home-stat .n { color: #f8e6bd; font-size: 32rpx; font-weight: 800; }
+.home-join { margin-top: 0; }
+.home-join-title { margin-bottom: 6rpx; color: #092d25; font-size: 33rpx; font-weight: 800; }
+.code-input { text-align: center; letter-spacing: 4rpx; font-family: Consolas, "Courier New", monospace; font-weight: 700; text-transform: uppercase; }
+.section-title { margin: 18rpx 4rpx 16rpx; color: #092d25; font-size: 34rpx; font-weight: 800; line-height: 1.35; }
+.room-card { padding: 24rpx 26rpx; margin-bottom: 16rpx; }
+.room-card-title { margin: 12rpx 0 8rpx; color: #092d25; font-size: 32rpx; font-weight: 800; line-height: 1.4; }
+.room-card-foot { margin-top: 2rpx; }
+.room-card-link { color: #1a6b57; font-size: 25rpx; font-weight: 700; }
+.gray-dot { background: #b3b9b3; }
+.home-steps { margin-top: 22rpx; }
+.step-card { display: flex; align-items: flex-start; gap: 18rpx; margin-bottom: 14rpx; padding: 24rpx 26rpx; border-radius: 28rpx; background: #fffdf8; border: 1rpx solid #e1ebe4; }
+.step-emoji { font-size: 48rpx; line-height: 1.25; flex-shrink: 0; }
+.step-title { color: #092d25; font-size: 29rpx; font-weight: 800; line-height: 1.45; }
+.step-no { margin-right: 10rpx; color: #c6a35c; font-family: Consolas, monospace; font-size: 23rpx; letter-spacing: 2rpx; }
+.step-desc { margin-top: 5rpx; color: #66756f; font-size: 24rpx; line-height: 1.65; }
+.home-foot { margin-top: 26rpx; text-align: center; color: #8b9691; font-size: 21rpx; line-height: 1.65; }

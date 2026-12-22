@@ -1,0 +1,50 @@
+<view class="page setup-page">
+  <view wx:if="{{loading}}" class="loading-wrap"><view class="loading-dot"></view><text>正在准备…</text></view>
+  <view wx:elif="{{error}}" class="panel fatal">
+    <view class="fatal-icon">!</view><view class="fatal-title">暂时无法创建活动</view><view class="fatal-text">{{error}}</view>
+  </view>
+  <view wx:elif="{{!canHost}}" class="panel fatal">
+    <view class="fatal-icon">!</view><view class="fatal-title">当前账号还没有房主权限</view><view class="fatal-text">请使用已开通房主权限的账号登录，或在服务端开启 ALLOW_SELF_HOST。</view>
+  </view>
+  <block wx:else>
+    <view class="kicker">HOST SETUP</view>
+    <view class="setup-title">创建一场活动</view>
+    <view class="muted small mb-24">设置名称和奖品后开放入场；创建后仍可在主持台继续追加奖品与发起抽奖、小游戏。</view>
+
+    <view class="panel">
+      <view class="field">
+        <text class="field-label">活动名称</text>
+        <input class="input input-lg" maxlength="40" placeholder="例如：市场部年会" value="{{title}}" bindinput="onTitleInput" />
+        <text class="hint">会显示在扫码页、大厅和主持台，最多 40 个字符。</text>
+      </view>
+
+      <view class="between mb-16">
+        <view><view class="sub-title">奖品设置</view><view class="muted small">每个奖品逐轮抽取，可设置数量。</view></view>
+      </view>
+      <view wx:for="{{prizes}}" class="setup-prize-row">
+        <view class="medal">{{index + 1}}</view>
+        <input class="input flex1" maxlength="30" placeholder="奖品名称" value="{{item.name}}" data-index="{{index}}" data-field="name" bindinput="onPrizeInput" />
+        <input class="input setup-qty" type="number" maxlength="3" value="{{item.quantity}}" data-index="{{index}}" data-field="quantity" bindinput="onPrizeInput" />
+        <button class="remove-btn" bindtap="removePrize" data-index="{{index}}" disabled="{{prizes.length <= 1}}">✕</button>
+      </view>
+      <button class="btn btn-ghost btn-sm" bindtap="addPrize" hover-class="btn-hover">＋ 添加一项奖品</button>
+    </view>
+
+    <view class="panel">
+      <view class="field">
+        <text class="field-label">中奖限制</text>
+        <picker mode="selector" range="{{ruleOptions}}" range-key="label" value="{{ruleIndex}}" bindchange="onRuleChange">
+          <view class="picker-box">{{ruleOptions[ruleIndex].label}}<text class="picker-arrow">▾</text></view>
+        </picker>
+        <text class="hint">开始抽奖后本轮规则锁定；可在主持台调整后续轮次的规则。</text>
+      </view>
+      <view class="switch-row">
+        <view class="switch-copy"><text class="switch-copy-title">房主也参与抽奖</text><text class="switch-copy-sub">如果主持人不应中奖，请关闭。</text></view>
+        <switch checked="{{hostEligible}}" color="#258A70" bindchange="onHostSwitch" />
+      </view>
+      <view class="note-box">头像与昵称由参与者本人主动选择并授权，仅用于本次活动展示。抽奖结果由服务端随机生成并留档；活动全程免费参与，不设置付费抽奖或诱导分享。</view>
+    </view>
+
+    <button class="btn btn-primary btn-lg btn-block" bindtap="submit" disabled="{{submitting}}" hover-class="btn-hover">{{submitting ? '正在创建房间…' : '创建并开放入场 →'}}</button>
+  </block>
+</view>

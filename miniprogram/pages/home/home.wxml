@@ -1,0 +1,69 @@
+<view class="page home-page">
+  <view wx:if="{{loading}}" class="loading-wrap">
+    <view class="loading-dot"></view>
+    <text>正在布置现场…</text>
+  </view>
+  <view wx:elif="{{error}}" class="panel fatal">
+    <view class="fatal-icon">!</view>
+    <view class="fatal-title">首页暂时打不开</view>
+    <view class="fatal-text">{{error}}</view>
+    <button class="btn btn-primary" bindtap="load">重新加载</button>
+  </view>
+  <block wx:else>
+    <view class="hero home-hero">
+      <view class="hero-orbit"></view>
+      <view class="hero-orbit hero-orbit-2"></view>
+      <view class="kicker kicker-light">微信小程序 · 现场互动 MVP</view>
+      <view class="hero-title">把现场的每一个人，<text class="em">转进同一场惊喜。</text></view>
+      <view class="hero-text">扫码入场、头像上墙、幸运转盘、摇一摇赛马与爬松树。一个房间，把全场手机变成同一场游戏。</view>
+      <view class="home-wheel-wrap">
+        <canvas type="2d" id="homeWheel" class="home-wheel"></canvas>
+      </view>
+      <view class="hero-actions">
+        <button class="btn btn-primary btn-lg" bindtap="goSetup" hover-class="btn-hover">＋ 创建一场活动</button>
+        <button class="btn btn-glass btn-lg" bindtap="goRecords" hover-class="btn-hover">我的记录</button>
+      </view>
+      <view class="home-stats">
+        <view class="home-stat"><text class="n">2</text><text>款摇一摇游戏</text></view>
+        <view class="home-stat"><text class="n">100</text><text>人同房间</text></view>
+        <view class="home-stat"><text class="n">1 / N</text><text>等概率抽选</text></view>
+      </view>
+    </view>
+
+    <view class="panel home-join">
+      <view class="kicker">JOIN A ROOM</view>
+      <view class="home-join-title">有房间码？直接加入现场</view>
+      <view class="muted small mb-16">输入主持台或海报上的 8 位房间码；也可以直接扫描活动小程序码。</view>
+      <view class="inline-fields">
+        <input class="input code-input" maxlength="8" placeholder="输入 8 位房间码" value="{{joinCode}}" bindinput="onJoinInput" confirm-type="go" bindconfirm="joinByCode" />
+        <button class="btn btn-dark" bindtap="joinByCode" hover-class="btn-hover">加入</button>
+      </view>
+    </view>
+
+    <view wx:if="{{rooms.length}}" class="mt-32">
+      <view class="section-title">我参与过的活动</view>
+      <view wx:for="{{rooms}}" wx:key="id" class="panel room-card" bindtap="openRoom" data-url="{{item.url}}">
+        <view class="row between">
+          <view class="row gap-s">
+            <view class="status-dot {{item.status === 'open' ? '' : 'gray-dot'}}"></view>
+            <text class="small muted">{{item.statusLabel}} · {{item.memberCount}} 人</text>
+          </view>
+          <text class="chip code-text">{{item.code}}</text>
+        </view>
+        <view class="room-card-title">{{item.title}}</view>
+        <view class="row between room-card-foot">
+          <text class="small muted">{{item.roleLabel}}</text>
+          <text class="room-card-link">{{item.actionLabel}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="home-steps">
+      <view class="section-title">一场活动，只需要三步</view>
+      <view class="step-card"><text class="step-emoji">📱</text><view class="flex1"><view class="step-title"><text class="step-no">01</text>扫码入场</view><view class="step-desc">主持人开放房间，展示专属小程序码。伙伴用微信扫码，选择头像并确认昵称即可加入。</view></view></view>
+      <view class="step-card"><text class="step-emoji">🎡</text><view class="flex1"><view class="step-title"><text class="step-no">02</text>头像上墙，转盘开奖</view><view class="step-desc">每个人的头像实时出现在大厅与转盘上。服务端等概率选人，结果当场公布并留档。</view></view></view>
+      <view class="step-card"><text class="step-emoji">🏁</text><view class="flex1"><view class="step-title"><text class="step-no">03</text>摇一摇，开赛</view><view class="step-desc">拿起手机摇动，让头像骑手或小松鼠冲向终点。每局 2–8 人，赛马与爬松树轮番上阵。</view></view></view>
+    </view>
+    <view class="home-foot">摇摇派对 · MVP V1.0 · 头像需由参与者本人主动选择并授权</view>
+  </block>
+</view>
